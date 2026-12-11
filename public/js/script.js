@@ -238,6 +238,7 @@ async function renderTrackResult(code) {
         
       </div>
 ${dhlTimelineHtml(shipment.history)}
+      ${(shipment.route && shipment.route.mapEnabled === false) ? '' : `
       <h4 class="section-title" style="margin-top:26px;" data-i18n="Live Location">Live Location</h4>
       <div class="route-progress-wrap">
         <div class="route-ends" style="font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -253,14 +254,14 @@ ${dhlTimelineHtml(shipment.history)}
         <div class="progress-bar tall"><div class="progress-fill" id="publicProgressFill" style="width:${Math.round(computeLiveProgress(shipment.route))}%"></div></div>
         <p style="font-size:12.5px;color:var(--gray);margin-top:8px;" id="publicProgressNote"></p>
       </div>
-    </div>
     <div class="public-map-full">
       <div class="map-route-label" style="display:flex;justify-content:space-between;padding:8px 4px;font-weight:700;font-size:14px;">
         <span style="color:#D40511;">From: ${esc((shipment.route && shipment.route.originCountry) || 'Origin')}</span>
         <span style="color:#D40511;">To: ${esc((shipment.route && shipment.route.destCountry) || 'Destination')}</span>
       </div>
       <div id="publicMapBox"></div>
-    </div>
+    </div>`}
+
     ${shipment.boxEnabled && shipment.boxMedia ? `
     <div class="track-package-box" style="margin:18px 12px 8px;padding:14px;border:1px solid #e5e5e5;border-radius:12px;background:#fff;">
       <h4 style="margin:0 0 10px;font-size:14px;color:#D40511;text-transform:uppercase;letter-spacing:.5px;">Package box</h4>
@@ -272,7 +273,12 @@ ${dhlTimelineHtml(shipment.history)}
       </div>
     </div>` : ''}`;
 
-    initPublicMap(shipment);
+    if (!(shipment.route && shipment.route.mapEnabled === false)) {
+        initPublicMap(shipment);
+    } else {
+        destroyPublicMap();
+    }
+
     (function bindPkgBox() {
         var prev = document.getElementById('pkgBoxPreview');
         if (!prev || !shipment.boxMedia) return;

@@ -56,6 +56,7 @@ const RouteSchema = new mongoose.Schema(
         originLng: Number,
         destLat: Number,
         destLng: Number,
+        mapEnabled: { type: Boolean, default: true }, // admin can hide live map on customer track page
         icon: { type: String, enum: ["truck", "plane", "ship", "warehouse"], default: "truck" },
         vehicleImg: { type: String, default: "" },
         speed: { type: String, enum: ["slow", "normal", "fast", "week", "five", "three", "two"], default: "week" },
