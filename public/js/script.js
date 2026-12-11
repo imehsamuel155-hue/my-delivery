@@ -242,22 +242,24 @@ ${dhlTimelineHtml(shipment.history)}
       <h4 class="section-title" style="margin-top:26px;" data-i18n="Live Location">Live Location</h4>
       <div class="route-progress-wrap">
         <div class="route-ends" style="font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span style="color:#D40511;">${esc((shipment.route && shipment.route.originCountry) || 'Origin')}</span>
+          <span style="color:#D40511;">${esc([shipment.route && shipment.route.originCity, shipment.route && shipment.route.originCountry].filter(Boolean).join(', ') || 'Origin')}</span>
           <span class="route-vehicle-icon" id="publicVehicleIcon" data-icon="${esc((shipment.route && shipment.route.icon) || 'truck')}"><span style="font-size:28px;line-height:1;">${(ICONS[(shipment.route && shipment.route.icon) || 'truck'] || '🚚')}</span></span>
-          <span style="color:#D40511;">${esc((shipment.route && shipment.route.destCountry) || 'Destination')}</span>
+          <span style="color:#D40511;">${esc([shipment.route && shipment.route.destCity, shipment.route && shipment.route.destCountry].filter(Boolean).join(', ') || 'Destination')}</span>
         </div>
         <p style="font-size:13px;font-weight:600;margin:8px 0 4px;color:#111;">
-          Origin: ${esc((shipment.route && shipment.route.originCountry) || '—')}
+          Origin: ${esc([shipment.route && shipment.route.originAddress, shipment.route && shipment.route.originCity, shipment.route && shipment.route.originCountry].filter(Boolean).join(', ') || '—')}
           &nbsp;→&nbsp;
-          Destination: ${esc((shipment.route && shipment.route.destCountry) || '—')}
+          Destination: ${esc([shipment.route && shipment.route.destAddress, shipment.route && shipment.route.destCity, shipment.route && shipment.route.destCountry].filter(Boolean).join(', ') || '—')}
         </p>
+
         <div class="progress-bar tall"><div class="progress-fill" id="publicProgressFill" style="width:${Math.round(computeLiveProgress(shipment.route))}%"></div></div>
         <p style="font-size:12.5px;color:var(--gray);margin-top:8px;" id="publicProgressNote"></p>
       </div>
     <div class="public-map-full">
       <div class="map-route-label" style="display:flex;justify-content:space-between;padding:8px 4px;font-weight:700;font-size:14px;">
-        <span style="color:#D40511;">From: ${esc((shipment.route && shipment.route.originCountry) || 'Origin')}</span>
-        <span style="color:#D40511;">To: ${esc((shipment.route && shipment.route.destCountry) || 'Destination')}</span>
+        <span style="color:#D40511;">From: ${esc([shipment.route && shipment.route.originCity, shipment.route && shipment.route.originCountry].filter(Boolean).join(', ') || 'Origin')}</span>
+        <span style="color:#D40511;">To: ${esc([shipment.route && shipment.route.destCity, shipment.route && shipment.route.destCountry].filter(Boolean).join(', ') || 'Destination')}</span>
+
       </div>
       <div id="publicMapBox"></div>
     </div>`}
@@ -1724,10 +1726,11 @@ function initPublicMap(shipment) {
     setTimeout(function () { try { publicMap.invalidateSize(); } catch (e) { } }, 200);
     setTimeout(function () { try { publicMap.invalidateSize(); } catch (e) { } }, 600);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(publicMap);
-    const oName = r.originCountry || 'Origin';
-    const dName = r.destCountry || 'Destination';
+    const oName = [r.originAddress, r.originCity, r.originCountry].filter(Boolean).join(', ') || r.originCountry || 'Origin';
+    const dName = [r.destAddress, r.destCity, r.destCountry].filter(Boolean).join(', ') || r.destCountry || 'Destination';
     L.marker([oLat, oLng]).addTo(publicMap).bindPopup('<b>Origin</b><br>' + oName).openPopup();
     L.marker([dLat, dLng]).addTo(publicMap).bindPopup('<b>Destination</b><br>' + dName);
+
     const line = L.polyline([[oLat, oLng], [dLat, dLng]], { color: '#D40511', weight: 4, dashArray: '8,10' }).addTo(publicMap);
     publicMap.fitBounds(line.getBounds(), { padding: [48, 48], maxZoom: 6 });
     const icon = makeVehicleIcon(r.icon, oLat, oLng, dLat, dLng, r.flipOverride, r.rotationDeg, r.vehicleImg);

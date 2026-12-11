@@ -52,6 +52,10 @@ const RouteSchema = new mongoose.Schema(
     {
         originCountry: String,
         destCountry: String,
+        originCity: { type: String, default: "" }, // optional city/town under country
+        destCity: { type: String, default: "" },
+        originAddress: { type: String, default: "" }, // optional street / area inside city
+        destAddress: { type: String, default: "" },
         originLat: Number,
         originLng: Number,
         destLat: Number,
