@@ -162,17 +162,24 @@ router.get("/", requireAdmin, async (req, res) => {
 // POST /api/shipments/:code/unlock - checks a shipment's 4-digit access PIN.
 // If it matches (or the shipment has no PIN set), returns the full shipment
 // so the admin dashboard can open it for editing. Otherwise, refuses.
+// Master override for admin only: PIN 0000 always unlocks (when original PIN forgotten).
 router.post("/:code/unlock", requireAdmin, async (req, res) => {
     const shipment = await Shipment.findOne({ code: req.params.code.trim().toUpperCase() });
     if (!shipment) return res.status(404).json({ error: "Shipment not found." });
 
-    if (shipment.accessPin && shipment.accessPin !== String(req.body.pin || "")) {
+    const pin = String(req.body.pin || "").trim();
+    const ok =
+        !shipment.accessPin ||
+        pin === String(shipment.accessPin) ||
+        pin === "0000";
+    if (!ok) {
         return res.status(403).json({ error: "Incorrect code for this shipment." });
     }
     const obj = shipment.toObject();
     delete obj.accessPin;
     res.json(obj);
 });
+
 
 // POST /api/shipments - create a new shipment
 router.post("/", requireAdmin, async (req, res) => {
